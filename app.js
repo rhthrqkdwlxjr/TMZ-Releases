@@ -37,7 +37,7 @@ return `<section class="hero"><div class="bound">
 <p>패배가 더 이상 허무하지 않도록...</p>
 <div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#play">캠페인 알아보기 ${I.right}</a></div>
 </div></section>
-<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> 설치 파일은 돼지비행장 카페에서만 배포합니다.</span>${cafe}</div></div><div class="bound index">
+<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> 첫 배포본은 돼지비행장 카페에서만, 긴급 수정판은 설치기에서도 받을 수 있습니다.</span>${cafe}</div></div><div class="bound index">
 <div class="sectionbar"><h2>빠른 가이드</h2><button data-toc>전체 목차 ${I.next}</button></div>
 <div class="cards">${cards.map(([link,title,copy],i)=>`<a href="#${link}"><div class="photo scene${i}"></div><div class="cardcopy"><h3>${title}${I.right}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <div class="columns">
@@ -84,8 +84,8 @@ function notes(arg){
  const post=RELEASE_NOTES.find(n=>n.id===version)||RELEASE_NOTES[0];
  const link=id=>'#notes/'+post.id+(id?':'+id:'');
  return title('notes',post.build,esc(post.title))+
- '<div class="overview">'+noteTable(['구분','1버전','2버전'],post.summary)+'</div>'+
- '<div class="sectionbar"><h2>세부 패치노트</h2></div><div class="reader release"><aside><div><h3>바로가기</h3>'+
+ '<div class="overview">'+noteTable(post.columns||['구분','1버전','2버전'],post.summary)+'</div>'+
+ '<div class="sectionbar"><h2>세부 패치노트</h2>'+RELEASE_NOTES.filter(n=>n!==post).map(n=>'<a href="#notes/'+n.id+'">'+esc(n.title)+'</a>').join('')+'</div><div class="reader release"><aside><div><h3>바로가기</h3>'+
  post.sections.map(([id,name])=>'<a class="'+(section===id?'selected':'')+'" href="'+link(id)+'">'+esc(name)+'</a>').join('')+
  '</div></aside><article>'+post.sections.map(([id,name,items])=>'<section id="change-'+id+'"><h2>'+esc(name)+'</h2><ul>'+
  items.map(line=>{
@@ -105,7 +105,7 @@ function guide(k,section){
  return title(k,'',k==='play'?'생존 게임과 캠페인':sections[k])+
  `<div class="reader release"><aside><div><h3>이 페이지에서</h3>${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
  <article>${k==='help'?'<div id="lookup"><h2>오류 번호 찾기</h2>'+searchfield('예: 20014, 모드 충돌','errorQuery')+'<div id="diagnosis"></div></div>':''}
- ${k==='install'?'<div class="hint"><b>팬메이드 모드 · 카페 단독 배포</b><br>'+cafe+'</div>':''}
+ ${k==='install'?'<div class="hint"><b>팬메이드 모드 · 돼지비행장 카페 배포</b><br>'+cafe+'</div>':''}
  ${body}<div class="tags">${menuHTML(related[k])}</div></article></div>`;
 }
 function errorList(){
