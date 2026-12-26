@@ -37,7 +37,7 @@ return `<section class="hero"><div class="bound">
 <p>패배가 더 이상 허무하지 않도록...</p>
 <div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#play">캠페인 알아보기 ${I.right}</a></div>
 </div></section>
-<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> 첫 배포본은 돼지비행장 카페에서만, 긴급 수정판은 설치기에서도 받을 수 있습니다.</span>${cafe}</div></div><div class="bound index">
+<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> 첫 배포본은 돼지비행장 카페에서만, 이후 업데이트는 설치기에서도 받을 수 있습니다.</span>${cafe}</div></div><div class="bound index">
 <div class="sectionbar"><h2>빠른 가이드</h2><button data-toc>전체 목차 ${I.next}</button></div>
 <div class="cards">${cards.map(([link,title,copy],i)=>`<a href="#${link}"><div class="photo scene${i}"></div><div class="cardcopy"><h3>${title}${I.right}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <div class="columns">
