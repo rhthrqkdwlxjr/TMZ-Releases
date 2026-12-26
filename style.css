@@ -40,7 +40,7 @@ kbd{margin-left:auto;border:1px solid #46474b;border-radius:4px;line-height:19px
 .eyebrow i{width:4px;height:4px;background:var(--hot);transform:rotate(45deg)}
 .hero h1{font-size:clamp(56px,5vw,82px);letter-spacing:-.06em;line-height:1.22;margin:14px 0 17px;font-weight:900;text-shadow:0 2px 15px #0005}
 .hero h1 b{font:1.1em/1 Impact,var(--latin);display:inline-block;letter-spacing:.005em;color:var(--hot);vertical-align:-.036em;padding-right:.03em}
-.hero p{font-size:clamp(16px,1.26vw,19px);line-height:1.7;color:#e3dfdc;text-shadow:0 2px 6px #000}
+.hero p{font-size:clamp(20px,1.68vw,26px);line-height:1.55;font-weight:550;letter-spacing:-.04em;color:#f8e9d8;text-shadow:0 2px 6px #000}
 .actions{gap:12px;margin-top:32px}
 .actions a{display:inline-flex;align-items:center;justify-content:center;height:51px;padding:0 24px;gap:12px;font-weight:750;border-radius:5px}
 .primary{color:#24170b;background:var(--hot)}
@@ -130,8 +130,6 @@ details[open] summary svg{transform:rotate(90deg)}
 details+details{border-top:1px solid var(--edge)}
 details p{padding:0 16px;margin:0 0 12px;color:#d0d1d4}
 code,.subcount b{color:var(--hot)}
-.note summary{padding:22px 0;font-size:18px}
-.note div{margin-bottom:24px}
 .filters{gap:12px;flex-wrap:wrap;margin:18px 0}
 .filters .input{width:min(440px,100%);flex:1 0 240px;max-width:470px}
 select{height:46px;padding-right:20px}
@@ -209,7 +207,7 @@ footer .bound{flex-wrap:wrap;font-size:13px;gap:12px}
 .hero{background-image:linear-gradient(0deg,#0f1012 6%,#101011de 30%,#10101155 64%,transparent),url(media/colony.jpg);background-position:center,72% 0;background-size:cover,auto 79%;background-repeat:no-repeat}
 .hero>.bound{min-height:460px;justify-content:end;padding:160px 0 28px}
 .hero h1{font-size:clamp(37px,10vw,53px);margin:13px 0}
-.hero p{font-size:14px}
+.hero p{font-size:18px}
 .eyebrow{font-size:11px;gap:8px}
 .actions{gap:9px;width:100%;margin-top:22px}
 .actions a{font-size:14px;padding:0 9px;gap:7px;flex:1 0 auto;height:46px}
@@ -242,12 +240,53 @@ aside>div{display:block;padding:15px}
 .xp label,.xp select{width:100%}
 .xp>div{min-width:40%}
 .xp b{font-size:20px}
-.note summary{flex-wrap:wrap;font-size:16px;gap:6px}
-.note b{order:5;flex-basis:100%}
 .hit span{min-width:68px;max-width:72px}
 .hit b{font-size:14px}
 .shot i{outline-width:2px;box-shadow:0 0 0 2px white}
 th,td{padding:10px 3px;font-size:13px}
+}
+.release-link{min-height:106px}
+.release-link b{display:block;font-size:18px}
+.release-link small,.compare small{color:var(--hot);font-size:14px;font-weight:500}
+.tablewrap{overflow-x:auto}
+.tablewrap table{margin:0}
+.tablewrap thead{background:#25262a}
+.tablewrap thead th:last-child,.overview td:last-child,.revision>div:last-child{color:#ffb56b}
+.tablewrap td,.tablewrap th{padding:12px 10px}
+.overview table{table-layout:fixed}
+.overview th:first-child{width:15%}
+.overview th:nth-child(2){width:36%}
+.overview td{color:#d0d1d4}
+.overview td:last-child{background:#ff993e06}
+.release ul{padding-left:18px}
+.release li{margin:14px 0}
+.release b{color:white}
+.release .tablewrap table{min-width:530px}
+.compare summary{font-size:17px;color:#fff;font-weight:650;gap:9px;padding:14px 4px}
+.compare summary:hover{color:var(--hot)}
+.compare[open]>summary{color:var(--hot)}
+.revision{padding:14px;background:var(--panel);border-bottom:1px solid var(--edge);font-size:15px}
+.revision em,.revision span{color:#b6b7be;font-size:13px;font-style:normal;display:inline-block;min-width:48px}
+.revision button{font-weight:650;text-align:left}
+.revision svg,.ruleline svg{width:14px}
+.ruleline{display:flex;width:100%;gap:15px;padding:16px 3px;border-top:1px solid var(--edge);text-align:left;font-size:15px;line-height:1.7;white-space:pre-line}
+.ruleline span{flex:1}
+@media(max-width:650px){
+ .overview table,.overview tbody,.overview tr,.overview td,.overview tbody th{display:block;width:100%!important}
+ .overview thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .overview tr{padding:12px 0;border-top:1px solid var(--edge)}
+ .overview td,.overview th{border:none;text-align:left;padding:5px 0;font-size:15px}
+ .overview td{display:grid;grid-template-columns:52px 1fr;gap:4px}
+ .overview th{font-size:17px}
+ .overview td:before{content:"1버전";font-size:13px;color:#adb0b3}
+ .overview td:last-child:before{content:"2버전";color:var(--hot)}
+ .release aside>div{display:grid;column-gap:12px}
+ .release aside a{padding:6px 0}
+ .release .tablewrap table{min-width:0;line-height:1.55}
+ .release .tablewrap td,.release .tablewrap th{padding:10px 2px;word-break:normal}
+ .release-link b{font-size:16px}
+ .ruleline .muticon{height:40px;width:40px}
+ .ruleline{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

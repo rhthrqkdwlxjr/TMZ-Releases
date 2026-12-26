@@ -14,7 +14,7 @@ const I={
  control:svg('<path d="M4 8h4m4 0h8M4 16h8m4 0h4"/><circle cx="10" cy="8" r="2"/><circle cx="14" cy="16" r="2"/>'),
  profile:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2q1-5 8-5t8 5v2"/>'),
 };
-const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/chzzk.png" width="18" height="18" alt="치지직"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
+const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/mark.svg" width="21" height="21" alt="TMZ"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
 const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',profiles:'프로필과 난이도',play:'캠페인',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
 const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감','아군 강화 233종 · 좀비 강화 49종'],['mut','돌연변이원','33가지 효과와 중첩별 수치']];
 const nums=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:4});
@@ -34,7 +34,7 @@ function home(){
 return `<section class="hero"><div class="bound">
 <div class="eyebrow">THEY ARE BILLIONS <i></i> MOD GUIDE</div>
 <h1><b>TMZ</b> 생존 가이드</h1>
-<p>모드 설치부터 캠페인 성장, 돌연변이원 공략까지<br>생존 게임에 필요한 정보를 한곳에서 확인하세요.</p>
+<p>패배가 더 이상 허무하지 않도록...</p>
 <div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#play">캠페인 알아보기 ${I.right}</a></div>
 </div></section>
 <div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> 설치 파일은 돼지비행장 카페에서만 배포합니다.</span>${cafe}</div></div><div class="bound index">
@@ -42,7 +42,7 @@ return `<section class="hero"><div class="bound">
 <div class="cards">${cards.map(([link,title,copy],i)=>`<a href="#${link}"><div class="photo scene${i}"></div><div class="cardcopy"><h3>${title}${I.right}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <div class="columns">
 <section><div class="sectionbar"><h2>패치노트</h2><a href="#notes">전체 보기 ${I.next}</a></div>
-${NOTES.slice(0,3).map(([date,time,title],i)=>`<a class="news" href="#notes/${i}"><time>${date}</time><b>${title}</b>${i===0?'<small>미리보기</small>':''}${I.next}</a>`).join('')}</section>
+${RELEASE_NOTES.slice(0,3).map(post=>`<a class="news release-link" href="#notes/${post.id}"><span><small>${esc(post.build)}</small><b>${esc(post.title)}</b></span>${I.next}</a>`).join('')}</section>
 <section><div class="sectionbar"><h2>문제 해결</h2><a href="#help">도움말 ${I.next}</a></div><div class="support">
 <form data-lookup>${I.search}<input type="search" placeholder="오류 번호 또는 증상 검색" aria-label="오류 번호 또는 증상" required><button>검색</button></form>
 <div class="tags"><a href="#help/error-20014">20014</a><a href="#help/3">설치 오류</a><a href="#help/5">모드 충돌</a><a href="#help/7">로그 보내기</a></div>
@@ -58,10 +58,41 @@ const chips=(opts,selected,k)=>opts.map(o=>'<button class="chip" data-'+k+'="'+e
 function toc(){
 show('전체 목차',`<div class="menuitems">${Object.entries(sections).slice(1).map(([k,v])=>`<a href="#${k}">${v}${I.right}</a>`).join('')}</div>`);
 }
-function notes(n){
-return title('notes','현재 미리보기의 변경점과 지난 버전의 기록입니다.')+NOTES.map(([date,time,subject,items],i)=>`
-<details class="note" ${+n===i?'open':''} id="note${i}"><summary><time>2026.${date} ${time}</time><b>${esc(subject)}</b>${i<2?'<small>미리보기</small>':''}${I.next}</summary>
-<div>${items.map(s=>'<p>'+esc(s)+'</p>').join('')}</div></details>`).join('');
+function noteTable(head,rows){
+ return '<div class="tablewrap"><table><thead><tr>'+head.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>i?'<td>'+esc(x)+'</td>':'<th scope="row">'+esc(x)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function compareGroup(group){
+ const changes=V2_CHANGES.filter(c=>c.category===group);
+ return '<details class="compare"><summary>'+esc(group)+'<small>'+changes.length+'개</small>'+I.next+'</summary>'+
+ changes.map(c=>{
+ const name=esc(c.group)+' · '+esc(c.name);
+ return '<div class="revision"><div><em>'+c.type+'</em> '+(c.now?'<button data-up="'+esc(c.key)+'">'+name+I.next+'</button>':name)+'</div>'+
+ '<div><span>1버전</span>'+esc(c.old||'없음')+'</div><div><span>2버전</span>'+esc(c.now||'제외')+'</div></div>';
+ }).join('')+'</details>';
+}
+function noteExtra(id,post){
+ if(id==='growth')return noteTable(post.difficulty[0],post.difficulty.slice(1));
+ if(id==='rules')return '<details class="compare"><summary>33종 효과와 중첩 수치'+I.next+'</summary>'+
+ MUTATIONS.map(m=>'<button class="ruleline" data-mut="'+m.icon+'">'+icon(m)+'<span><strong>'+esc(m.name)+'</strong> · '+m.cost+'P'+(m.max>1?' · 최대 '+m.max+'중첩':'')+'<br>'+esc(m.description)+'</span>'+I.next+'</button>').join('')+
+ '</details><details class="compare"><summary>1~20P 경험치 배율 · 찍먹·쉬움·보통'+I.next+'</summary>'+noteTable(['투자량','랜덤','직접 투자'],MUTATION_XP.slice(1).map(x=>[x.points+'P',x.random+'배',x.manual+'배']))+'</details><p><a class="link" href="#mut">난이도별 배율 계산하기 →</a></p>';
+ if(id==='balance')return '<p class="hint">레벨당 효과 · 1회 비용 · 최대 레벨</p>'+
+ [...new Set(V2_CHANGES.map(c=>c.category))].map(compareGroup).join('');
+ return '';
+}
+function notes(arg){
+ const [version,section]=arg.split(':');
+ const post=RELEASE_NOTES.find(n=>n.id===version)||RELEASE_NOTES[0];
+ const link=id=>'#notes/'+post.id+(id?':'+id:'');
+ return title('notes',post.build,esc(post.title))+
+ '<div class="overview">'+noteTable(['구분','1버전','2버전'],post.summary)+'</div>'+
+ '<div class="sectionbar"><h2>세부 패치노트</h2></div><div class="reader release"><aside><div><h3>바로가기</h3>'+
+ post.sections.map(([id,name])=>'<a class="'+(section===id?'selected':'')+'" href="'+link(id)+'">'+esc(name)+'</a>').join('')+
+ '</div></aside><article>'+post.sections.map(([id,name,items])=>'<section id="change-'+id+'"><h2>'+esc(name)+'</h2><ul>'+
+ items.map(line=>{
+  const parts=line.split(' | ');
+  return '<li>'+(parts.length>1?'<b>'+esc(parts[0])+'</b> · ':'')+esc(parts.at(-1))+'</li>';
+ }).join('')+'</ul>'+noteExtra(id,post)+'</section>').join('')+
+ '<div class="tags">'+menuHTML(['install','profiles','up','mut'])+'</div></article></div>';
 }
 
 function guide(k,section){
@@ -72,23 +103,23 @@ function guide(k,section){
  }
  const related={install:['mods','play'],profiles:['play','up'],play:['profiles','mut'],mods:['install','help'],help:['install','mods']};
  return title(k,'',k==='play'?'생존 게임과 캠페인':sections[k])+
- `<div class="reader"><aside><div><h3>이 페이지에서</h3>${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
+ `<div class="reader release"><aside><div><h3>이 페이지에서</h3>${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
  <article>${k==='help'?'<div id="lookup"><h2>오류 번호 찾기</h2>'+searchfield('예: 20014, 모드 충돌','errorQuery')+'<div id="diagnosis"></div></div>':''}
- ${k==='install'?'<div class="hint"><b>설치 파일 받기</b> &nbsp; TMZ는 팬메이드 모드입니다. 설치 파일은 돼지비행장 카페에서만 배포합니다.<br>'+cafe+'</div>':''}
+ ${k==='install'?'<div class="hint"><b>팬메이드 모드 · 카페 단독 배포</b><br>'+cafe+'</div>':''}
  ${body}<div class="tags">${menuHTML(related[k])}</div></article></div>`;
 }
 function errorList(){
  let q=$('#errorQuery').value.trim().replace(/^\[(\d+)\]$/,'$1');
  const items=ERRORS.filter(e=>match(e.code+e.title+e.action,q));
  $('#diagnosis').innerHTML=items.length?(!q?'<p class="muted">번호가 없다면 아래에서 증상을 찾아보세요.</p>':'')+
- '<div class="codes">'+items.map(e=>`<details ${q&&items.length<=3?'open':''}><summary><code>${e.code}</code> ${esc(e.title)}${I.next}</summary><p>${esc(e.action)}</p></details>`).join('')+'</div>':status('일치하는 번호가 없습니다. 아래에서 문제 상황에 맞는 절차를 확인하세요.');
+ '<div class="codes">'+items.map(e=>`<details ${q&&items.length<=3?'open':''}><summary><code>${e.code}</code> ${esc(e.title)}${I.next}</summary><p>${esc(e.action)}</p></details>`).join('')+'</div>':status('해당 번호 없음');
 }
 const uf={cat:'전체',group:'모든 분류',q:''};
 const cats=['전체','경제','유닛','건물','방어타워','특수 능력','좀비 강화'];
 const allUp=UPGRADES.slice().sort((a,b)=>cats.indexOf(a.category)-cats.indexOf(b.category));
 const upName=u=>u.name.startsWith(u.group)?u.name:u.group+' · '+u.name;
 function upgrades(){
- return title('up','기본 프리셋 기준입니다. 항목을 열면 원본과 1레벨, 최대 레벨의 수치를 비교할 수 있습니다.')+
+ return title('up','기본 프리셋 · 원본 / 1레벨 / 최대 레벨')+
  '<div class="filters">'+searchfield('이름 또는 효과 검색','uq')+'<select id="group" aria-label="세부 분류"></select></div><div id="cat" class="chips"></div><div id="ulist"></div>';
 }
 function uFilter(){
@@ -111,10 +142,10 @@ function upDetail(u){
 }
 const mf={cat:'전체',q:''};
 function mutations(){
- return title('mut','랜덤 또는 직접 투자로 한 판의 규칙을 바꿉니다. 각 항목의 P는 투자량이며, 강화 포인트와 별개입니다.')+
+ return title('mut','싱글 전용 · 이번 판에만 적용 · 강화 포인트와 별도')+
  `<div class="xp"><label>투자량 <output id="budget"></output><input id="p" aria-label="돌연변이원 투자량" type="range" min="0" max="20" value="3"></label>
  <select id="diff" aria-label="프로필 난이도"><option value="1">찍먹 · 쉬움 · 보통</option><option value="2">고난</option><option value="4">불지옥</option></select>
- <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">돌연변이원으로 바뀌는 경험치 배율입니다. 직접 투자는 랜덤의 추가분만 절반으로 적용합니다.</p>
+ <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">직접 투자 시 추가 XP만 절반</p>
  <div class="filters">${searchfield('이름 또는 효과 검색','mq')}<div class="chips" id="mcat"></div></div><div id="mlist"></div>`;
 }
 function xp(){
@@ -145,7 +176,8 @@ const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.
  ...MUTATIONS.map(m=>[m.name,'돌연변이원',m.description,'data-mut="'+m.icon+'"']),
  ...allUp.map(u=>[upName(u),u.category,u.description,'data-up="'+esc(u.key)+'"']),
  ...ERRORS.map(e=>[e.code+' · '+e.title,'문제 해결',e.action,'href="#help/error-'+e.code+'"']),
- ...NOTES.map((n,i)=>[n[2],'패치노트',n[3].join(' '),'href="#notes/'+i+'"'])];
+ ...RELEASE_NOTES.flatMap(post=>[[post.title,'패치노트',post.build+' '+post.summary.flat().join(' '),'href="#notes/'+post.id+'"'],
+ ...post.sections.map(([id,name,items])=>[name,'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
 function results(){
  const q=$('#query').value.trim();
  if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','play','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
@@ -178,7 +210,7 @@ function render(){
  nav.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+k?'page':'false'));
  document.title=k==='home'?'TMZ 생존 가이드':sections[k]+' · TMZ 생존 가이드';
  main.innerHTML=k==='home'?home():'<div class="bound page">'+(k==='mut'?mutations():k==='up'?upgrades():k==='notes'?notes(arg):guide(k,arg))+'</div>';
- let target=arg&&(arg.startsWith('pic-')||/^\d+$/.test(arg))?document.getElementById((k==='notes'?'note':k+'-')+arg):null;
+ let target=k==='notes'?document.getElementById('change-'+arg.split(':')[1]):arg&&(arg.startsWith('pic-')||/^\d+$/.test(arg))?document.getElementById(k+'-'+arg):null;
  if(k==='help'&&arg==='lookup')target=$('#lookup'); if(k==='up'){
   $('#uq').value=uf.q;$('#uq').oninput=e=>{uf.q=e.target.value;uFilter()};
   $('#group').onchange=e=>{uf.group=e.target.value;uFilter()};uFilter();
