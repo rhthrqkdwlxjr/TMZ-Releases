@@ -74,7 +74,7 @@ function noteExtra(id,post){
  if(id==='growth')return noteTable(post.difficulty[0],post.difficulty.slice(1));
  if(id==='rules')return '<details class="compare"><summary>33종 효과와 중첩 수치'+I.next+'</summary>'+
  MUTATIONS.map(m=>'<button class="ruleline" data-mut="'+m.icon+'">'+icon(m)+'<span><strong>'+esc(m.name)+'</strong> · '+m.cost+'P'+(m.max>1?' · 최대 '+m.max+'중첩':'')+'<br>'+esc(m.description)+'</span>'+I.next+'</button>').join('')+
- '</details><details class="compare"><summary>돌연변이 배율 · 찍먹·쉬움·보통 (프로필 배율 제외)'+I.next+'</summary>'+noteTable(['투자량','랜덤','직접 투자'],MUTATION_XP.slice(1).map(x=>[x.points+'P',x.random+'배',x.manual+'배']))+'</details><p><a class="link" href="#mut">난이도별 배율 계산하기 →</a></p>';
+ '</details><details class="compare"><summary>돌연변이 배율 · 뉴비·쉬움·보통 (프로필 배율 제외)'+I.next+'</summary>'+noteTable(['투자량','랜덤','직접 투자'],MUTATION_XP.slice(1).map(x=>[x.points+'P',x.random+'배',x.manual+'배']))+'</details><p><a class="link" href="#mut">난이도별 배율 계산하기 →</a></p>';
  if(id==='balance')return '<p class="hint">레벨당 효과 · 1회 비용 · 최대 레벨</p>'+
  [...new Set(V2_CHANGES.map(c=>c.category))].map(compareGroup).join('');
  return '';
@@ -175,7 +175,7 @@ const mf={cat:'전체',q:''};
 function mutations(){
  return title('mut','싱글 전용 · 이번 판에만 적용 · 강화 포인트와 별도')+
  `<div class="xp"><label>투자량 <output id="budget"></output><input id="p" aria-label="돌연변이원 투자량" type="range" min="0" max="20" value="3"></label>
- <select id="diff" aria-label="프로필 난이도"><option value="20">찍먹</option><option value="8">쉬움</option><option value="4" selected>보통</option><option value="1.5">고난</option><option value="1">불지옥</option></select>
+ <select id="diff" aria-label="프로필 난이도"><option value="20">뉴비</option><option value="8">쉬움</option><option value="4" selected>보통</option><option value="1.5">고난</option><option value="1">불지옥</option></select>
  <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">프로필 기본 배율 포함 · 직접 투자는 추가분의 30% · 최소 생존일, 저난이도 감액 및 이벤트 제외</p>
  <div class="filters">${searchfield('이름 또는 효과 검색','mq')}<div class="chips" id="mcat"></div></div><div id="mlist"></div>`;
 }
