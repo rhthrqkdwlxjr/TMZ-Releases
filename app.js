@@ -175,17 +175,16 @@ const mf={cat:'전체',q:''};
 function mutations(){
  return title('mut','싱글 전용 · 이번 판에만 적용 · 강화 포인트와 별도')+
  `<div class="xp"><label>투자량 <output id="budget"></output><input id="p" aria-label="돌연변이원 투자량" type="range" min="0" max="20" value="3"></label>
- <select id="diff" aria-label="프로필 난이도"><option value="20">찍먹</option><option value="4">쉬움</option><option value="2" selected>보통</option><option value="1.5">고난</option><option value="1">불지옥</option></select>
- <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">프로필 기본 배율 포함 · 직접 투자는 추가분만 절반 · 최소 생존일, 저난이도 감액 및 이벤트 제외</p>
+ <select id="diff" aria-label="프로필 난이도"><option value="20">찍먹</option><option value="8">쉬움</option><option value="4" selected>보통</option><option value="1.5">고난</option><option value="1">불지옥</option></select>
+ <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">프로필 기본 배율 포함 · 직접 투자는 추가분의 30% · 최소 생존일, 저난이도 감액 및 이벤트 제외</p>
  <div class="filters">${searchfield('이름 또는 효과 검색','mq')}<div class="chips" id="mcat"></div></div><div id="mlist"></div>`;
 }
 function xp(){
  const p=+$('#p').value,d=+$('#diff').value,entry=MUTATION_XP[p];
- const ceiling=d===1?4400:d===1.5?3700:2900;
- const bonus=10*Math.round(Math.round((entry.random-1)*100)*ceiling/29000);
+ const [random,manual]=entry[d];
  $('#budget').textContent=p+'P';
- $('#rx').textContent='× '+nums(d*(100+bonus)/100);
- $('#mx').textContent='× '+nums(d*(200+bonus)/200);
+ $('#rx').textContent='× '+nums(random);
+ $('#mx').textContent='× '+nums(manual);
 }
 const icon=m=>'<i class="muticon" style="background-position:'+m.icon%6*20+'% '+Math.floor(m.icon/6)*20+'%"></i>';
 function mFilter(){
