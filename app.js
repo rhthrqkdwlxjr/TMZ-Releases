@@ -144,7 +144,7 @@ const mf={cat:'전체',q:''};
 function mutations(){
  return title('mut','싱글 전용 · 이번 판에만 적용 · 강화 포인트와 별도')+
  `<div class="xp"><label>투자량 <output id="budget"></output><input id="p" aria-label="돌연변이원 투자량" type="range" min="0" max="20" value="3"></label>
- <select id="diff" aria-label="프로필 난이도"><option value="1">찍먹 · 쉬움 · 보통</option><option value="2">고난</option><option value="4">불지옥</option></select>
+ <select id="diff" aria-label="프로필 난이도"><option value="1">찍먹 · 쉬움 · 보통</option><option value="2">고난</option><option value="3">불지옥</option></select>
  <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">직접 투자 시 추가 XP만 절반</p>
  <div class="filters">${searchfield('이름 또는 효과 검색','mq')}<div class="chips" id="mcat"></div></div><div id="mlist"></div>`;
 }
