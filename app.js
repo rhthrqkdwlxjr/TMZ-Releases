@@ -16,7 +16,7 @@ const I={
 };
 const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/mark.svg" width="21" height="21" alt="TMZ"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
 const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',profiles:'프로필과 난이도',play:'캠페인',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
-const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감','아군 강화 233종 · 좀비 강화 49종'],['mut','돌연변이원','33가지 효과와 중첩별 수치']];
+const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감',`아군 강화 ${UPGRADES.filter(x=>x.side==='강화').length}종 · 좀비 강화 ${UPGRADES.filter(x=>x.side!=='강화').length}종`],['mut','돌연변이원',`${MUTATIONS.length}가지 효과와 중첩별 수치`]];
 const nums=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:4});
 const clean=s=>String(s).toLowerCase().replace(/[\s·()[\]]/g,'');
 const match=(s,q)=>clean(s).includes(clean(q));
@@ -49,7 +49,7 @@ ${RELEASE_NOTES.slice(0,3).map(post=>`<a class="news release-link" href="#notes/
 </div></section></div></div>`;
 }
 function title(key,sub='',name=sections[key]){
-return `<div class="pagehead"><div class="path"><a href="#home">홈</a> ${I.next} ${sections[key]}</div><h1>${name}</h1>${sub?'<p>'+sub+'</p>':''}</div>`;
+return `<div class="pagehead"><div class="path"><a href="#home">홈</a> ${I.next} ${key==='notes'&&sub?'<a href="#notes">패치노트 목록</a>':sections[key]}</div><h1>${name}</h1>${sub?'<p>'+sub+'</p>':''}</div>`;
 }
 const status=msg=>'<p class="empty">'+msg+'</p>';
 const searchfield=(label,id)=>`<label class="input">${I.search}<input type="search" placeholder="${label}" aria-label="${label}" id="${id}" autocomplete="off"></label>`;
@@ -59,7 +59,7 @@ function toc(){
 show('전체 목차',`<div class="menuitems">${Object.entries(sections).slice(1).map(([k,v])=>`<a href="#${k}">${v}${I.right}</a>`).join('')}</div>`);
 }
 function noteTable(head,rows){
- return '<div class="tablewrap"><table><thead><tr>'+head.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>i?'<td>'+esc(x)+'</td>':'<th scope="row">'+esc(x)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ return '<div class="tablewrap"><table><thead><tr>'+head.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>i?'<td data-label="'+esc(head[i])+'">'+esc(x)+'</td>':'<th scope="row">'+esc(x)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function compareGroup(group){
  const changes=V2_CHANGES.filter(c=>c.category===group);
@@ -79,20 +79,51 @@ function noteExtra(id,post){
  [...new Set(V2_CHANGES.map(c=>c.category))].map(compareGroup).join('');
  return '';
 }
+let noteQuery='';
+const boardIndex=RELEASE_NOTES.map((post,i)=>{
+ const [date,...versions]=post.build.split(' · ');
+ const search=clean([post.title,post.build,...post.summary.flat(),...post.sections.flatMap(([,name,items])=>[name,...items])].join(' '));
+ const html='<li><a class="boardRow" href="#notes/'+esc(post.id)+'">'+
+  '<span class="postNo">'+(RELEASE_NOTES.length-i)+'</span><span class="postTitle">'+
+  (i===0?'<strong>최신</strong>':'')+'<b>'+esc(post.title)+'</b></span>'+
+  '<span class="postVer">'+esc(versions.join(' · '))+'</span><span class="postDate">'+esc(date)+'</span>'+I.next+'</a></li>';
+ return {search,html};
+});
+function boardList(){
+ const term=clean(noteQuery);
+ const rows=term?boardIndex.filter(entry=>entry.search.includes(term)):boardIndex;
+ $('#postCount').textContent=term?'검색 결과 '+rows.length+'건':'전체 '+rows.length+'건';
+ $('#postList').innerHTML=rows.length?'<ol reversed class="posts">'+rows.map(row=>row.html).join('')+'</ol>':status('검색 결과가 없습니다.');
+}
+function noteBoard(){
+ return title('notes')+'<section class="board" aria-label="배포 기록">'+
+ '<div class="boardTools"><b id="postCount" role="status"></b>'+searchfield('제목 · 내용 · 버전 검색','postQuery')+'</div>'+
+ '<div class="boardRow boardHead" aria-hidden="true"><span>번호</span><span>제목</span><span>버전</span><span>작성일</span></div>'+
+ '<div id="postList"></div></section>';
+}
+function noteNav(post){
+ const pos=RELEASE_NOTES.indexOf(post);
+ const adjacent=(label,p)=>p?'<a href="#notes/'+esc(p.id)+'"><span>'+label+'</span><b>'+esc(p.title)+'</b>'+I.next+'</a>':'';
+ return '<div role="navigation" class="noteNav" aria-label="다른 패치노트">'+adjacent('다음 글',RELEASE_NOTES[pos-1])+adjacent('이전 글',RELEASE_NOTES[pos+1])+
+ '<a class="noteBack" href="#notes">목록으로</a></div>';
+}
 function notes(arg){
+ if(!arg)return noteBoard();
  const [version,section]=arg.split(':');
- const post=RELEASE_NOTES.find(n=>n.id===version)||RELEASE_NOTES[0];
+ const archived=['2-1017','2-1038','2-1107','2-1128'];
+ const post=RELEASE_NOTES.find(n=>n.id===(archived.includes(version)?'2-current':version));
+ if(!post)return noteBoard();
  const link=id=>'#notes/'+post.id+(id?':'+id:'');
  return title('notes',post.build,esc(post.title))+
  '<div class="overview">'+noteTable(post.columns||['구분','1버전','2버전'],post.summary)+'</div>'+
- '<div class="sectionbar"><h2>세부 패치노트</h2>'+RELEASE_NOTES.filter(n=>n!==post).map(n=>'<a href="#notes/'+n.id+'">'+esc(n.title)+'</a>').join('')+'</div><div class="reader release"><aside><div><h3>바로가기</h3>'+
+ '<div class="sectionbar"><h2>세부 패치노트</h2><a href="#notes">목록으로 '+I.next+'</a></div><div class="reader release"><aside><div><h3>바로가기</h3>'+
  post.sections.map(([id,name])=>'<a class="'+(section===id?'selected':'')+'" href="'+link(id)+'">'+esc(name)+'</a>').join('')+
  '</div></aside><article>'+post.sections.map(([id,name,items])=>'<section id="change-'+id+'"><h2>'+esc(name)+'</h2><ul>'+
  items.map(line=>{
   const parts=line.split(' | ');
   return '<li>'+(parts.length>1?'<b>'+esc(parts[0])+'</b> · ':'')+esc(parts.at(-1))+'</li>';
  }).join('')+'</ul>'+noteExtra(id,post)+'</section>').join('')+
- '<div class="tags">'+menuHTML(['install','profiles','up','mut'])+'</div></article></div>';
+ '<div class="tags">'+menuHTML(['install','profiles','up','mut'])+'</div></article></div>'+noteNav(post);
 }
 
 function guide(k,section){
@@ -179,7 +210,7 @@ const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.
  ...allUp.map(u=>[upName(u),u.category,u.description,'data-up="'+esc(u.key)+'"']),
  ...ERRORS.map(e=>[e.code+' · '+e.title,'문제 해결',e.action,'href="#help/error-'+e.code+'"']),
  ...RELEASE_NOTES.flatMap(post=>[[post.title,'패치노트',post.build+' '+post.summary.flat().join(' '),'href="#notes/'+post.id+'"'],
- ...post.sections.map(([id,name,items])=>[name,'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
+ ...post.sections.map(([id,name,items])=>[name+' · '+post.build.split(' · ')[0],'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
 function results(){
  const q=$('#query').value.trim();
  if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','play','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
@@ -212,6 +243,12 @@ function render(){
  nav.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+k?'page':'false'));
  document.title=k==='home'?'TMZ 생존 가이드':sections[k]+' · TMZ 생존 가이드';
  main.innerHTML=k==='home'?home():'<div class="bound page">'+(k==='mut'?mutations():k==='up'?upgrades():k==='notes'?notes(arg):guide(k,arg))+'</div>';
+ if(k==='notes'&&$('#postQuery')){
+  const input=$('#postQuery');
+  input.value=noteQuery;
+  input.oninput=()=>{noteQuery=input.value;boardList()};
+  boardList();
+ }
  let target=k==='notes'?document.getElementById('change-'+arg.split(':')[1]):arg&&(arg.startsWith('pic-')||/^\d+$/.test(arg))?document.getElementById(k+'-'+arg):null;
  if(k==='help'&&arg==='lookup')target=$('#lookup'); if(k==='up'){
   $('#uq').value=uf.q;$('#uq').oninput=e=>{uf.q=e.target.value;uFilter()};

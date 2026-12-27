@@ -278,8 +278,8 @@ th,td{padding:10px 3px;font-size:13px}
  .overview td,.overview th{border:none;text-align:left;padding:5px 0;font-size:15px}
  .overview td{display:grid;grid-template-columns:52px 1fr;gap:4px}
  .overview th{font-size:17px}
- .overview td:before{content:"1버전";font-size:13px;color:#adb0b3}
- .overview td:last-child:before{content:"2버전";color:var(--hot)}
+ .overview td:before{content:attr(data-label);font-size:13px;color:#adb0b3}
+ .overview td:last-child:before{color:var(--hot)}
  .release aside>div{display:grid;column-gap:12px}
  .release aside a{padding:6px 0}
  .release .tablewrap table{min-width:0;line-height:1.55}
@@ -287,6 +287,44 @@ th,td{padding:10px 3px;font-size:13px}
  .release-link b{font-size:16px}
  .ruleline .muticon{height:40px;width:40px}
  .ruleline{gap:8px}
+}
+.boardTools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.boardTools b{font-size:15px;color:#efeeea;white-space:nowrap}
+.boardTools .input{width:min(320px,100%);min-width:0;height:42px}
+.boardTools input{min-width:0;width:100%;color:white}
+.posts{list-style:none;margin:0;padding:0}
+.boardRow{display:grid;grid-template-columns:3.5rem minmax(0,1fr) 224px 144px 18px;gap:16px;align-items:center;padding:20px 16px;border-bottom:1px solid var(--edge);color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.boardHead{padding-block:12px;background:var(--panel);border-top:2px solid #77716b;font-size:13px;font-weight:600}
+.boardRow>:first-child,.boardRow>:nth-child(3),.boardRow>:nth-child(4){text-align:center}
+.boardRow svg{width:16px}
+.postTitle{display:flex;align-items:center;gap:10px;color:#f4f3f1;font-size:17px;line-height:1.5}
+.postTitle strong{flex:none;border-radius:4px;background:var(--hot);color:#241407;padding:2px 7px;font-size:12px;letter-spacing:0}
+.postTitle b{font-weight:600}
+a.boardRow:is(:hover,:focus-visible){background:#ff993e0b}
+a.boardRow:is(:hover,:focus-visible) :is(.postTitle,svg),.noteNav a:hover,.path a:hover{color:var(--hot)}
+.noteNav{margin-top:48px;border-top:1px solid var(--edge)}
+.noteNav a{display:flex;align-items:center;gap:16px;padding:15px 8px;border-bottom:1px solid var(--edge)}
+.noteNav svg{margin-left:auto;flex:none}
+.noteNav span{min-width:64px;color:var(--soft);font-size:14px}
+.noteNav a.noteBack{border:1px solid #585351;border-radius:5px;margin:24px auto 0;width:max-content;padding:8px 24px}
+@media(max-width:960px){
+ .boardHead{display:none}
+ .posts{border-top:2px solid #77716b}
+ .boardRow{grid-template-columns:32px minmax(0,1fr) auto 16px;gap:6px 12px;padding:16px 6px}
+ .postNo,.boardRow svg{grid-row:1/3}
+ .boardRow svg{grid-column:4}
+ .postTitle{grid-column:2/4;font-size:16px}
+ .boardRow .postVer{grid-column:2;text-align:left}
+ .boardRow .postDate{grid-column:3}
+ .boardRow :is(.postVer,.postDate){font-size:13px}
+}
+@media(max-width:560px){
+ .boardRow{grid-template-columns:1fr 16px;gap:3px 8px}
+ .boardRow .postNo{display:none}
+ .boardRow .postTitle,.boardRow .postVer,.boardRow .postDate{grid-column:1;text-align:left}
+ .boardRow svg{grid-column:2;grid-row:1/4}
+ .postTitle{margin-bottom:4px;gap:8px;align-items:baseline}
+ .boardTools .input{width:auto;padding:0 10px;gap:6px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
