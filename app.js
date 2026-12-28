@@ -42,7 +42,7 @@ return `<section class="hero"><div class="bound">
 <div class="cards">${cards.map(([link,title,copy],i)=>`<a href="#${link}"><div class="photo scene${i}"></div><div class="cardcopy"><h3>${title}${I.right}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <div class="columns">
 <section><div class="sectionbar"><h2>패치노트</h2><a href="#notes">전체 보기 ${I.next}</a></div>
-${RELEASE_NOTES.slice(0,3).map(post=>`<a class="news release-link" href="#notes/${post.id}"><span><small>${esc(post.build)}</small><b>${esc(post.title)}</b></span>${I.next}</a>`).join('')}</section>
+${dayPosts.slice(0,3).map(post=>`<a class="news release-link" href="#notes/${post.id}"><span><small>${esc(post.build)}</small><b>${esc(post.title)}</b></span>${I.next}</a>`).join('')}</section>
 <section><div class="sectionbar"><h2>문제 해결</h2><a href="#help">도움말 ${I.next}</a></div><div class="support">
 <form data-lookup>${I.search}<input type="search" placeholder="오류 번호 또는 증상 검색" aria-label="오류 번호 또는 증상" required><button>검색</button></form>
 <div class="tags"><a href="#help/error-20014">20014</a><a href="#help/3">설치 오류</a><a href="#help/5">모드 충돌</a><a href="#help/7">로그 보내기</a></div>
@@ -72,7 +72,7 @@ function compareGroup(group){
 }
 function noteExtra(id,post){
  if(id==='growth')return noteTable(post.difficulty[0],post.difficulty.slice(1));
- if(id==='rules')return '<details class="compare"><summary>33종 효과와 중첩 수치'+I.next+'</summary>'+
+ if(id==='rules')return '<details class="compare"><summary>'+MUTATIONS.length+'종 효과와 중첩 수치'+I.next+'</summary>'+
  MUTATIONS.map(m=>'<button class="ruleline" data-mut="'+m.icon+'">'+icon(m)+'<span><strong>'+esc(m.name)+'</strong> · '+m.cost+'P'+(m.max>1?' · 최대 '+m.max+'중첩':'')+'<br>'+esc(m.description)+'</span>'+I.next+'</button>').join('')+
  '</details><details class="compare"><summary>돌연변이 배율 · 뉴비·쉬움·보통 (프로필 배율 제외)'+I.next+'</summary>'+noteTable(['투자량','랜덤','직접 투자'],MUTATION_XP.slice(1).map(x=>[x.points+'P',x.random+'배',x.manual+'배']))+'</details><p><a class="link" href="#mut">난이도별 배율 계산하기 →</a></p>';
  if(id==='balance')return '<p class="hint">레벨당 효과 · 1회 비용 · 최대 레벨</p>'+
@@ -80,11 +80,21 @@ function noteExtra(id,post){
  return '';
 }
 let noteQuery='';
-const boardIndex=RELEASE_NOTES.map((post,i)=>{
+// Dated builds arrive newest first. Keep existing permalinks and the separate major-version overview.
+const postDay=post=>post.build.match(/^\d{4}\.\d{2}\.\d{2} (?=\d\d:\d\d)/)?.[0] || post.id;
+const postsByDay=new Map();
+for(const post of RELEASE_NOTES){
+ const key=postDay(post),day=postsByDay.get(key);
+ if(!day)postsByDay.set(key,{...post,sections:[...post.sections]});
+ else day.sections.push(['build-'+post.id,post.build.slice(11,16)+' · '+post.title,
+  [post.build,...post.sections.flatMap(([,name,lines])=>lines.length?lines:[name])]]);
+}
+const dayPosts=[...postsByDay.values()];
+const boardIndex=dayPosts.map((post,i)=>{
  const [date,...versions]=post.build.split(' · ');
  const search=clean([post.title,post.build,...post.summary.flat(),...post.sections.flatMap(([,name,items])=>[name,...items])].join(' '));
  const html='<li><a class="boardRow" href="#notes/'+esc(post.id)+'">'+
-  '<span class="postNo">'+(RELEASE_NOTES.length-i)+'</span><span class="postTitle">'+
+  '<span class="postNo">'+(dayPosts.length-i)+'</span><span class="postTitle">'+
   (i===0?'<strong>최신</strong>':'')+'<b>'+esc(post.title)+'</b></span>'+
   '<span class="postVer">'+esc(versions.join(' · '))+'</span><span class="postDate">'+esc(date)+'</span>'+I.next+'</a></li>';
  return {search,html};
@@ -102,16 +112,17 @@ function noteBoard(){
  '<div id="postList"></div></section>';
 }
 function noteNav(post){
- const pos=RELEASE_NOTES.indexOf(post);
+ const pos=dayPosts.indexOf(postsByDay.get(postDay(post)));
  const adjacent=(label,p)=>p?'<a href="#notes/'+esc(p.id)+'"><span>'+label+'</span><b>'+esc(p.title)+'</b>'+I.next+'</a>':'';
- return '<div role="navigation" class="noteNav" aria-label="다른 패치노트">'+adjacent('다음 글',RELEASE_NOTES[pos-1])+adjacent('이전 글',RELEASE_NOTES[pos+1])+
+ return '<div role="navigation" class="noteNav" aria-label="다른 패치노트">'+adjacent('다음 글',dayPosts[pos-1])+adjacent('이전 글',dayPosts[pos+1])+
  '<a class="noteBack" href="#notes">목록으로</a></div>';
 }
 function notes(arg){
  if(!arg)return noteBoard();
  const [version,section]=arg.split(':');
  const archived=['2-1017','2-1038','2-1107','2-1128'];
- const post=RELEASE_NOTES.find(n=>n.id===(archived.includes(version)?'2-current':version));
+ const key=archived.includes(version)?'2-current':version;
+ const post=dayPosts.find(n=>n.id===key)||RELEASE_NOTES.find(n=>n.id===key);
  if(!post)return noteBoard();
  const link=id=>'#notes/'+post.id+(id?':'+id:'');
  return title('notes',post.build,esc(post.title))+
@@ -176,17 +187,19 @@ function mutations(){
  return title('mut','싱글 전용 · 이번 판에만 적용 · 강화 포인트와 별도')+
  `<div class="xp"><label>투자량 <output id="budget"></output><input id="p" aria-label="돌연변이원 투자량" type="range" min="0" max="20" value="3"></label>
  <select id="diff" aria-label="프로필 난이도"><option value="20">뉴비</option><option value="8">쉬움</option><option value="4" selected>보통</option><option value="1.5">고난</option><option value="1">불지옥</option></select>
- <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p class="muted">프로필 기본 배율 포함 · 직접 투자는 추가분의 30% · 최소 생존일, 저난이도 감액 및 이벤트 제외</p>
+ <div>랜덤 <b id="rx"></b></div><div>직접 투자 <b id="mx"></b></div></div><p id="zrolls" class="muted"></p><p class="muted">프로필 기본 배율 포함 · 직접 투자는 추가분의 30% · 최소 생존일, 저난이도 감액 및 이벤트 제외</p>
  <div class="filters">${searchfield('이름 또는 효과 검색','mq')}<div class="chips" id="mcat"></div></div><div id="mlist"></div>`;
 }
 function xp(){
  const p=+$('#p').value,d=+$('#diff').value,entry=MUTATION_XP[p];
  const [random,manual]=entry[d];
  $('#budget').textContent=p+'P';
+ const rolls=({20:1,8:2,4:3,1.5:4,1:5})[d];
+ $('#zrolls').textContent='좀비 강화 추가 추첨 '+(p*rolls)+'회 · 1P당 '+rolls+'회 · 랜덤박스 별도, 최대 레벨 도달 시 제외';
  $('#rx').textContent='× '+nums(random);
  $('#mx').textContent='× '+nums(manual);
 }
-const icon=m=>'<i class="muticon" style="background-position:'+m.icon%6*20+'% '+Math.floor(m.icon/6)*20+'%"></i>';
+const icon=m=>'<i class="muticon" style="background-position:'+m.icon%6*20+'% '+Math.floor(m.icon/6)*12.5+'%"></i>';
 function mFilter(){
  $('#mcat').innerHTML=chips(['전체','중첩 가능','1P','2P','3P'],mf.cat,'mc');
  const items=MUTATIONS.filter(m=>match(m.name+m.description,mf.q)&&(mf.cat==='전체'||(mf.cat==='중첩 가능'?m.max>1:m.cost+'P'===mf.cat)));
@@ -208,7 +221,7 @@ const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.
  ...MUTATIONS.map(m=>[m.name,'돌연변이원',m.description,'data-mut="'+m.icon+'"']),
  ...allUp.map(u=>[upName(u),u.category,u.description,'data-up="'+esc(u.key)+'"']),
  ...ERRORS.map(e=>[e.code+' · '+e.title,'문제 해결',e.action,'href="#help/error-'+e.code+'"']),
- ...RELEASE_NOTES.flatMap(post=>[[post.title,'패치노트',post.build+' '+post.summary.flat().join(' '),'href="#notes/'+post.id+'"'],
+ ...dayPosts.flatMap(post=>[[post.title,'패치노트',post.build+' '+post.summary.flat().join(' '),'href="#notes/'+post.id+'"'],
  ...post.sections.map(([id,name,items])=>[name+' · '+post.build.split(' · ')[0],'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
 function results(){
  const q=$('#query').value.trim();
