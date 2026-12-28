@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:10;background:#0d0e10;border-bottom:1px sol
 .bar{height:var(--bar);gap:clamp(20px,3.7vw,64px)}
 .brand{gap:8px;color:#fff;flex:none}
 .brand span{font:italic 35px/1 Impact,var(--latin);letter-spacing:.005em;transform:skew(-3deg)}
-nav{gap:clamp(13px,2vw,36px);flex:1;height:100%;white-space:nowrap}
+nav{gap:clamp(12px,1.45vw,26px);flex:1;height:100%;white-space:nowrap}
 nav a{display:flex;position:relative;align-items:center;height:100%;font-weight:600;font-size:15px;color:#d6d5d5}
 nav a[aria-current=page]{color:var(--hot)}
 nav a[aria-current=page]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--hot)}
@@ -184,9 +184,9 @@ td:last-child{color:var(--hot)}
 .empty{padding:22px 0;color:#c6c7ca}
 @media(min-width:1760px){.bound{width:78%;max-width:1430px}.page{max-width:1170px}.hero{background-position:50% 16%}.hero>.bound{min-height:31vw}}
 @media(max-width:1320px){.bound{width:92%}.bar{gap:28px}nav{gap:18px}#find{width:160px}.cards{gap:14px}.cardcopy{padding:17px 15px}.cardcopy p{font-size:13px}}
-@media(max-width:1150px){.bar{gap:22px}#find{width:auto;padding:0 12px;margin-left:auto}#find span,#find kbd{display:none}nav{justify-content:space-between;gap:12px}nav a{font-size:14px}.mgrid{grid-template-columns:repeat(2,1fr)}.columns{gap:22px}.sectionbar h2{font-size:23px}.cardcopy h3{font-size:19px}.reader{gap:30px;grid-template-columns:225px minmax(0,1fr)}}
+@media(max-width:1220px){.bar{gap:22px}#find{width:auto;padding:0 12px;margin-left:auto}#find span,#find kbd{display:none}nav{justify-content:space-between;gap:12px}nav a{font-size:14px}.mgrid{grid-template-columns:repeat(2,1fr)}.columns{gap:22px}.sectionbar h2{font-size:23px}.cardcopy h3{font-size:19px}.reader{gap:30px;grid-template-columns:225px minmax(0,1fr)}}
 
-@media(max-width:960px){
+@media(max-width:1050px){
 :root{--bar:62px}
 nav{display:none}
 nav.open{display:grid;position:absolute;top:100%;left:0;right:0;grid-template-columns:1fr 1fr;gap:0 24px;padding:8px 5% 24px;height:auto;background:#121315;box-shadow:0 16px 28px #0007}
@@ -327,4 +327,3 @@ a.boardRow:is(:hover,:focus-visible) :is(.postTitle,svg),.noteNav a:hover,.path 
  .boardTools .input{width:auto;padding:0 10px;gap:6px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
