@@ -15,14 +15,14 @@ const I={
  profile:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2q1-5 8-5t8 5v2"/>'),
 };
 const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/mark.svg" width="21" height="21" alt="TMZ"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
-const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',loader:'TMZ 모드로더',profiles:'프로필과 난이도',play:'캠페인',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
+const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',comfort:'편의 모드',profiles:'프로필과 난이도',play:'캠페인',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
 const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감',`아군 강화 ${UPGRADES.filter(x=>x.side==='강화').length}종 · 좀비 강화 ${UPGRADES.filter(x=>x.side!=='강화').length}종`],['mut','돌연변이원',`${MUTATIONS.length}가지 효과와 중첩별 수치`]];
 const nums=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:4});
 const clean=s=>String(s).toLowerCase().replace(/[\s·()[\]]/g,'');
 const match=(s,q)=>clean(s).includes(clean(q));
 const menuHTML=keys=>keys.map(k=>'<a href="#'+k+'">'+sections[k]+'</a>').join('');
 const nav=$('#nav'),main=$('main'),popup=$('#popup'),finder=$('#searchBox'),menu=$('#menu');
-nav.innerHTML=menuHTML(['home','install','mods','loader','profiles','play','up','mut','notes','help']);
+nav.innerHTML=menuHTML(['home','install','mods','comfort','profiles','play','up','mut','notes','help']);
 $('#find').insertAdjacentHTML('afterbegin',I.search);
 $('#querybar').insertAdjacentHTML('afterbegin',I.search);
 function openMenu(v){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',String(v));menu.setAttribute('aria-label',v?'메뉴 닫기':'메뉴 열기');menu.innerHTML=v?I.close:I.menu;}
@@ -37,7 +37,7 @@ return `<section class="hero"><div class="bound">
 <p>패배가 더 이상 허무하지 않도록...</p>
 <div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#play">캠페인 알아보기 ${I.right}</a></div>
 </div></section>
-<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> 첫 배포본은 돼지비행장 카페에서만, 이후 업데이트는 설치기에서도 받을 수 있습니다.</span>${cafe}</div></div><div class="bound index">
+<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> TMZ는 돼지비행장 카페에서, <a href="#comfort"><strong>편의 모드 모음집</strong></a>은 여기서 받으세요.</span>${cafe}</div></div><div class="bound index">
 <div class="sectionbar"><h2>빠른 가이드</h2><button data-toc>전체 목차 ${I.next}</button></div>
 <div class="cards">${cards.map(([link,title,copy],i)=>`<a href="#${link}"><div class="photo scene${i}"></div><div class="cardcopy"><h3>${title}${I.right}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <div class="columns">
@@ -75,7 +75,7 @@ function noteExtra(id,post){
  if(id==='rules')return '<details class="compare"><summary>'+MUTATIONS.length+'종 효과와 중첩 수치'+I.next+'</summary>'+
  MUTATIONS.map(m=>'<button class="ruleline" data-mut="'+m.icon+'">'+icon(m)+'<span><strong>'+esc(m.name)+'</strong> · '+m.cost+'P'+(m.max>1?' · 최대 '+m.max+'중첩':'')+'<br>'+esc(m.description)+'</span>'+I.next+'</button>').join('')+
  '</details><details class="compare"><summary>돌연변이 배율 · 뉴비·쉬움·보통 (프로필 배율 제외)'+I.next+'</summary>'+noteTable(['투자량','랜덤','직접 투자'],MUTATION_XP.slice(1).map(x=>[x.points+'P',x.random+'배',x.manual+'배']))+'</details><p><a class="link" href="#mut">난이도별 배율 계산하기 →</a></p>';
- if(id==='balance')return '<p class="hint">레벨당 효과 · 1회 비용 · 최대 레벨</p>'+
+ if(id==='balance')return '<p class="hint">2.0 출시 당시 기준입니다. 현재 수치는 <a class="link" href="#up">강화 도감 →</a>에서 확인하세요.</p><p>레벨당 효과 · 1회 비용 · 최대 레벨</p>'+
  [...new Set(V2_CHANGES.map(c=>c.category))].map(compareGroup).join('');
  return '';
 }
@@ -139,13 +139,15 @@ function notes(arg){
 
 function guide(k,section){
  let navlinks='',body='';
+ const groups=k==='mods'?{1:'설치와 업데이트',7:'외부 모드',3:'실행 확인과 관리'}:null;
  for (const p of GUIDE[k]){
+  if(groups?.[p.id])navlinks+='<h3>'+groups[p.id]+'</h3>';
   navlinks+='<a class="'+(p.id===section?'selected':'')+'" href="#'+k+'/'+p.id+'">'+esc(p.title.replace(/^\d+\. /,''))+'</a>';
   body+='<section id="'+k+'-'+p.id+'"><h2>'+esc(p.title)+'</h2>'+p.body+'</section>';
  }
- const related={install:['mods','play'],profiles:['play','up'],play:['profiles','mut'],mods:['loader','help'],loader:['mods','help'],help:['loader','mods']};
+ const related={install:['mods','play'],profiles:['play','up'],play:['profiles','mut'],mods:['comfort','install','help'],comfort:['mods','help'],help:['mods','install']};
  return title(k,'',k==='play'?'생존 게임과 캠페인':sections[k])+
- `<div class="reader release"><aside><div><h3>이 페이지에서</h3>${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
+ `<div class="reader release"><aside><div>${groups?'':'<h3>이 페이지에서</h3>'}${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
  <article>${k==='help'?'<div id="lookup"><h2>오류 번호 찾기</h2>'+searchfield('예: 20014, 모드 충돌','errorQuery')+'<div id="diagnosis"></div></div>':''}
  ${k==='install'?'<div class="hint"><b>팬메이드 모드 · 돼지비행장 카페 배포</b><br>'+cafe+'</div>':''}
  ${body}<div class="tags">${menuHTML(related[k])}</div></article></div>`;
@@ -225,7 +227,7 @@ const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.
  ...post.sections.map(([id,name,items])=>[name+' · '+post.build.split(' · ')[0],'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
 function results(){
  const q=$('#query').value.trim();
- if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','loader','play','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
+ if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','mods','comfort','play','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
  const hits=searchData.map(row=>[row,clean(row[0])===clean(q)?4:match(row[0],q)?3:match(row[1],q)?2:match(row[2],q)?1:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
  $('#matches').innerHTML=hits.length?'<h3>'+hits.length+'개 결과</h3>'+hits.map(([[name,group,,attr]])=>{
   const tag=attr.startsWith('href')?'a':'button';
@@ -248,7 +250,14 @@ for(const box of [popup,finder])box.addEventListener('click',e=>{
 });
 
 function render(){
- const [key,arg='']=location.hash.slice(1).split('/');
+ let [key,arg='']=location.hash.slice(1).split('/');
+ // Preserve shared #loader links from before the mod guide was merged.
+ if(key==='mods'&&arg==='pic-blueprint')key='comfort';
+ if(key==='loader'){
+  key='mods';
+  if(!arg.startsWith('pic-'))arg=String(11+(/^[1-7]$/.test(arg)?Number(arg):1));
+  if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(history.state,'','#mods/'+arg);
+ }
  const k=Object.hasOwn(sections,key)?key:'home';
  for(const d of [popup,finder])if(d.open)d.close();
  openMenu(false);
