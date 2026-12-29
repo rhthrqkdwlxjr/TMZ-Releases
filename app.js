@@ -32,7 +32,7 @@ $('#top').onclick=()=>window.scrollTo(0,0);
 
 function home(){
 return `<section class="hero"><div class="bound">
-<div class="eyebrow">THEY ARE BILLIONS <i></i> MOD GUIDE</div>
+<div class="eyebrow"><span lang="en">The More Zombies</span> <i></i> 더 많은 좀비</div>
 <h1><b>TMZ</b> 생존 가이드</h1>
 <p>패배가 더 이상 허무하지 않도록...</p>
 <div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#play">캠페인 알아보기 ${I.right}</a></div>
