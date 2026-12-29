@@ -15,14 +15,14 @@ const I={
  profile:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2q1-5 8-5t8 5v2"/>'),
 };
 const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/mark.svg" width="21" height="21" alt="TMZ"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
-const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',comfort:'편의 모드',profiles:'프로필과 난이도',play:'캠페인',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
+const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',comfort:'편의 모드',profiles:'프로필과 난이도',play:'캠페인',mayors:'시장 도감',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
 const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감',`아군 강화 ${UPGRADES.filter(x=>x.side==='강화').length}종 · 좀비 강화 ${UPGRADES.filter(x=>x.side!=='강화').length}종`],['mut','돌연변이원',`${MUTATIONS.length}가지 효과와 중첩별 수치`]];
 const nums=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:4});
 const clean=s=>String(s).toLowerCase().replace(/[\s·()[\]]/g,'');
 const match=(s,q)=>clean(s).includes(clean(q));
 const menuHTML=keys=>keys.map(k=>'<a href="#'+k+'">'+sections[k]+'</a>').join('');
 const nav=$('#nav'),main=$('main'),popup=$('#popup'),finder=$('#searchBox'),menu=$('#menu');
-nav.innerHTML=menuHTML(['home','install','mods','comfort','profiles','play','up','mut','notes','help']);
+nav.innerHTML=menuHTML(['home','install','mods','comfort','profiles','play','mayors','up','mut','notes','help']);
 $('#find').insertAdjacentHTML('afterbegin',I.search);
 $('#querybar').insertAdjacentHTML('afterbegin',I.search);
 function openMenu(v){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',String(v));menu.setAttribute('aria-label',v?'메뉴 닫기':'메뉴 열기');menu.innerHTML=v?I.close:I.menu;}
@@ -145,7 +145,7 @@ function guide(k,section){
   navlinks+='<a class="'+(p.id===section?'selected':'')+'" href="#'+k+'/'+p.id+'">'+esc(p.title.replace(/^\d+\. /,''))+'</a>';
   body+='<section id="'+k+'-'+p.id+'"><h2>'+esc(p.title)+'</h2>'+p.body+'</section>';
  }
- const related={install:['mods','play'],profiles:['play','up'],play:['profiles','mut'],mods:['comfort','install','help'],comfort:['mods','help'],help:['mods','install']};
+ const related={install:['mods','play'],profiles:['play','mayors','up'],play:['mayors','profiles','mut'],mods:['comfort','install','help'],comfort:['mods','help'],help:['mods','install']};
  return title(k,'',k==='play'?'생존 게임과 캠페인':sections[k])+
  `<div class="reader release"><aside><div>${groups?'':'<h3>이 페이지에서</h3>'}${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
  <article>${k==='help'?'<div id="lookup"><h2>오류 번호 찾기</h2>'+searchfield('예: 20014, 모드 충돌','errorQuery')+'<div id="diagnosis"></div></div>':''}
@@ -218,8 +218,83 @@ function show(label,body,large=false){
  if(!popup.open)popup.showModal();
  popup.scrollTop=0;
 }
+const tiers=[0,1,2,3,4], populations=['','30','200','600','1,200'], loads=[0,3,9,18,27];
+function mayorBook(){
+ return title('mayors')+
+ '<p class="mayIntro"><b>일반 시장</b>은 선출 보상입니다. <b>시장은 스파이입니다</b>를 켜면 같은 인물의 <b>좀비 시장</b> 효과도 함께 적용됩니다.</p>'+
+ '<p class="muted maySmall">기본 설정 · 좀비 강화 0레벨 기준입니다. 강화 조합은 후보마다 고정되며, 투자 단계·설정에 따라 수치는 달라집니다. 꺼진 항목과 최대 레벨 항목은 제외됩니다. 구버전에서 이미 선출한 시장은 기존 효과를 유지합니다.</p>'+
+ '<div class="mayBody"><div id="mayTools"><div class="mayTabs" aria-label="시장 단계">'+
+ tiers.map(t=>'<button type="button" data-tier="'+t+'" aria-pressed="'+(!t)+'">'+(t?t+'시장':'전체')+' <small>'+MAYORS.filter(m=>!t||m.t===t).length+'</small></button>').join('')+
+ '</div>'+searchfield('시장 이름 · 보상 · 좀비 강화','mayQuery')+
+ '<select id="mayView" aria-label="표시할 효과"><option value="both">두 효과 모두</option><option value="normal">일반 시장만</option><option value="spy">좀비 시장만</option></select>'+
+ '<button class="chip" id="mayCompare" disabled>비교 0/2</button></div>'+
+ '<div class="mayLine"><span id="mayCount" role="status"></span><button id="mayReset">전체 보기 ↺</button></div>'+
+ '<div id="mayList"></div></div>';
+}
+function mayorFace(m){
+ // The original installer lists the candidates in tier order, 73 px apart.
+ return '<i class="mayFace" aria-hidden="true" style="background-image:url(shots/mayors-'+m.t+'.png);background-position:-38px -'+(217+73*m.row)+'px"></i>';
+}
+function mayorCard(m,view,picks){
+ const id=esc(m.id),chosen=picks.has(m.id),face=mayorFace(m);
+ return '<div class="mayCard" id="mayor-'+id+'"><div class="mayHead"><span>'+m.t+'시장</span><a href="#mayors/'+id+'">'+esc(m.name)+'</a>'+
+ (m.pig?'<small>흑돼지</small>':'')+'<button class="chip" type="button" data-compare="'+id+'" aria-label="'+esc(m.name)+' 비교" aria-pressed="'+chosen+'">'+(chosen?'✓ 선택':'+ 비교')+'</button></div>'+
+ (view==='spy'?'':'<div class="maySide">'+face+'<div><b>일반 시장</b><p>'+esc(m.reward)+'</p></div></div>')+
+ (view==='normal'?'':'<div class="maySide covert">'+face+'<div><b>좀비 시장 · 강화 '+loads[m.t]+'개</b><p class="mayQuote">“'+esc(m.quote)+'”</p>'+
+ m.boost.map(([who,what])=>'<div class="mayBoost"><strong>'+esc(who)+'</strong> <span>'+esc(what)+'</span></div>').join('')+'</div></div>')+'</div>';
+}
+function setupMayors(arg){
+ const query=$('#mayQuery'),view=$('#mayView'),list=$('#mayList'),compare=$('#mayCompare'),tabs=$('#mayTools'),picks=new Set();
+ const focus=MAYORS.find(m=>m.id===arg);
+ let tier=focus?.t||0,comparing=false;
+ function draw(){
+  const q=query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const matches=MAYORS.filter(m=>{
+   if(comparing)return picks.has(m.id);
+   if(tier&&m.t!==tier)return false;
+   const terms=clean([m.name,m.t+'시장',m.pig?'흑돼지':'',view.value!=='spy'?m.reward:'',
+     view.value!=='normal'?[m.quote,...m.boost.flat()].join(' '):''].join(' '));
+   return q.every(word=>terms.includes(clean(word)));
+  });
+  tabs.querySelectorAll('[data-tier]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tier===tier)));
+  compare.disabled=picks.size!==2;
+  compare.textContent=comparing?'비교 닫기':'비교 '+picks.size+'/2';
+  compare.setAttribute('aria-pressed',String(comparing));
+  $('#mayCount').textContent=matches.length+'명 · '+(comparing?'선택한 두 후보':picks.size?[...picks].map(id=>MAYORS.find(m=>m.id===id).name).join(' / '):'흑돼지 전용 후보는 별도 표시 · 두 명을 골라 비교하세요.');
+  list.innerHTML=matches.length?(comparing?'<div class="mayGrid">'+matches.map(m=>mayorCard(m,view.value,picks)).join('')+'</div>':
+    tiers.slice(1).map(t=>{
+     const rows=matches.filter(m=>m.t===t);
+     return !rows.length?'':'<section class="mayGroup"><h2>'+t+'시장 <small>인구 '+populations[t]+'명 · 좀비 강화 '+loads[t]+'개</small><a class="shot" href="shots/mayors-'+t+'.png">설정 화면 보기</a></h2><div class="mayGrid">'+
+     rows.map(m=>mayorCard(m,view.value,picks)).join('')+'</div></section>';
+    }).join('')):status('일치하는 시장이 없습니다. 검색어나 단계를 바꿔 보세요.');
+ }
+ function top(){tabs.parentElement.scrollIntoView({block:'start'});}
+ query.oninput=()=>{comparing=false;draw();top()};
+ view.onchange=()=>{draw();top()};
+ tabs.onclick=e=>{
+  const b=e.target.closest('[data-tier]');if(!b)return;
+  tier=+b.dataset.tier;comparing=false;draw();top();
+ };
+ list.onclick=e=>{
+  const b=e.target.closest('[data-compare]');if(!b)return;
+  const id=b.dataset.compare,wasComparing=comparing;
+  if(picks.has(id)){picks.delete(id);comparing=false;}
+  else{
+   if(picks.size===2)picks.delete(picks.values().next().value);
+   picks.add(id);
+  }
+  draw();
+  if(wasComparing)top();
+  else list.querySelector('[data-compare="'+id+'"]')?.focus({preventScroll:true});
+ };
+ compare.onclick=()=>{comparing=!comparing;draw();top()};
+ $('#mayReset').onclick=()=>{tier=0;query.value='';view.value='both';picks.clear();comparing=false;draw();top()};
+ draw();
+ return focus?document.getElementById('mayor-'+focus.id):null;
+}
 const textOnly=s=>s.replace(/<[^>]*>/g,' ').replaceAll('&amp;','&');
 const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.title,sections[k],textOnly(p.body),'href="#'+k+'/'+p.id+'"'])),
+ ...MAYORS.map(m=>[m.name,`시장 도감 · ${m.t}시장`,[m.reward,m.quote,...m.boost.flat()].join(" "),`href="#mayors/${m.id}"`]),
  ...MUTATIONS.map(m=>[m.name,'돌연변이원',m.description,'data-mut="'+m.icon+'"']),
  ...allUp.map(u=>[upName(u),u.category,u.description,'data-up="'+esc(u.key)+'"']),
  ...ERRORS.map(e=>[e.code+' · '+e.title,'문제 해결',e.action,'href="#help/error-'+e.code+'"']),
@@ -227,7 +302,7 @@ const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.
  ...post.sections.map(([id,name,items])=>[name+' · '+post.build.split(' · ')[0],'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
 function results(){
  const q=$('#query').value.trim();
- if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','mods','comfort','play','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
+ if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','mods','comfort','play','mayors','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
  const hits=searchData.map(row=>[row,clean(row[0])===clean(q)?4:match(row[0],q)?3:match(row[1],q)?2:match(row[2],q)?1:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
  $('#matches').innerHTML=hits.length?'<h3>'+hits.length+'개 결과</h3>'+hits.map(([[name,group,,attr]])=>{
   const tag=attr.startsWith('href')?'a':'button';
@@ -252,6 +327,10 @@ for(const box of [popup,finder])box.addEventListener('click',e=>{
 function render(){
  let [key,arg='']=location.hash.slice(1).split('/');
  // Preserve shared #loader links from before the mod guide was merged.
+ if(key==='play'&&arg==='11'){
+  key='mayors';arg='';
+  if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(history.state,'','#mayors');
+ }
  if(key==='mods'&&arg==='pic-blueprint')key='comfort';
  if(key==='loader'){
   key='mods';
@@ -263,7 +342,7 @@ function render(){
  openMenu(false);
  nav.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+k?'page':'false'));
  document.title=k==='home'?'TMZ 생존 가이드':sections[k]+' · TMZ 생존 가이드';
- main.innerHTML=k==='home'?home():'<div class="bound page">'+(k==='mut'?mutations():k==='up'?upgrades():k==='notes'?notes(arg):guide(k,arg))+'</div>';
+ main.innerHTML=k==='home'?home():'<div class="bound page">'+(k==='mayors'?mayorBook():k==='mut'?mutations():k==='up'?upgrades():k==='notes'?notes(arg):guide(k,arg))+'</div>';
  if(k==='notes'&&$('#postQuery')){
   const input=$('#postQuery');
   input.value=noteQuery;
@@ -271,6 +350,7 @@ function render(){
   boardList();
  }
  let target=k==='notes'?document.getElementById('change-'+arg.split(':')[1]):arg&&(arg.startsWith('pic-')||/^\d+$/.test(arg))?document.getElementById(k+'-'+arg):null;
+ if(k==='mayors')target=setupMayors(arg);
  if(k==='help'&&arg==='lookup')target=$('#lookup'); if(k==='up'){
   $('#uq').value=uf.q;$('#uq').oninput=e=>{uf.q=e.target.value;uFilter()};
   $('#group').onchange=e=>{uf.group=e.target.value;uFilter()};uFilter();
