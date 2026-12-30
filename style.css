@@ -20,7 +20,7 @@ h2{font-size:25px}
 .bound{width:min(1216px,88%);margin:auto}
 header{position:sticky;top:0;z-index:10;background:#0d0e10;border-bottom:1px solid #ffffff16}
 .bar,.brand,nav,#find,footer .bound,.actions,.sectionbar,.sectionbar a,.cafeBar .bound,.cafeBar .bound>span,.cafe,.path,.filters,.hit,.pophead,summary,.tags,.chips,.effect,.menuitems a{display:flex;align-items:center}
-.bar{height:var(--bar);gap:clamp(20px,3.7vw,64px)}
+.bar{height:var(--bar);gap:clamp(20px,3.7vw,54px)}
 .brand{gap:8px;color:#fff;flex:none}
 .brand span{font:italic 35px/1 Impact,var(--latin);letter-spacing:.005em;transform:skew(-3deg)}
 nav{gap:clamp(12px,1.45vw,26px);flex:1;height:100%;white-space:nowrap}
@@ -189,7 +189,7 @@ td:last-child{color:var(--hot)}
 @media(max-width:1050px){
 :root{--bar:62px}
 nav{display:none}
-nav.open{display:grid;position:absolute;top:100%;left:0;right:0;grid-template-columns:1fr 1fr;gap:0 24px;padding:8px 5% 24px;height:auto;background:#121315;box-shadow:0 16px 28px #0007}
+nav.open{display:grid;position:absolute;top:100%;left:0;right:0;grid-template-columns:1fr 1fr;gap:0 24px;padding:8px 5% 24px;height:auto;max-height:calc(100dvh - var(--bar));overflow-y:auto;background:#121315;box-shadow:0 16px 28px #0007}
 nav a{padding:14px 6px;border-bottom:1px solid var(--edge)}
 #find span,#menu{display:flex}
 .brand img{width:32px;height:auto}.brand span{font-size:31px}
@@ -331,6 +331,9 @@ a.boardRow:is(:hover,:focus-visible) :is(.postTitle,svg),.noteNav a:hover,.path 
 @media(min-width:1051px) and (max-width:1480px){
  .bar{gap:20px}nav{gap:12px}nav a{font-size:14px}
  #find{width:auto;margin-left:auto}#find span,#find kbd{display:none}
+}
+@media(min-width:1481px) and (max-width:1759px){
+ .bar{gap:20px}nav{gap:15px}
 }
 .mayIntro{margin:0 0 6px}.mayIntro b:first-child,.maySide b{color:#88e0b7}
 .mayIntro b:last-child,.covert b{color:#ff9a8c}

@@ -15,14 +15,14 @@ const I={
  profile:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2q1-5 8-5t8 5v2"/>'),
 };
 const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/mark.svg" width="21" height="21" alt="TMZ"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
-const sections={home:'홈',install:'설치 가이드',mods:'모드 관리',comfort:'편의 모드',profiles:'프로필과 난이도',play:'캠페인',mayors:'시장 도감',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
+const sections={home:'홈',intro:'모드 소개',install:'설치 가이드',mods:'모드 관리',comfort:'편의 모드',profiles:'프로필과 난이도',play:'캠페인',mayors:'시장 도감',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
 const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감',`아군 강화 ${UPGRADES.filter(x=>x.side==='강화').length}종 · 좀비 강화 ${UPGRADES.filter(x=>x.side!=='강화').length}종`],['mut','돌연변이원',`${MUTATIONS.length}가지 효과와 중첩별 수치`]];
 const nums=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:4});
 const clean=s=>String(s).toLowerCase().replace(/[\s·()[\]]/g,'');
 const match=(s,q)=>clean(s).includes(clean(q));
 const menuHTML=keys=>keys.map(k=>'<a href="#'+k+'">'+sections[k]+'</a>').join('');
 const nav=$('#nav'),main=$('main'),popup=$('#popup'),finder=$('#searchBox'),menu=$('#menu');
-nav.innerHTML=menuHTML(['home','install','mods','comfort','profiles','play','mayors','up','mut','notes','help']);
+nav.innerHTML=menuHTML(Object.keys(sections));
 $('#find').insertAdjacentHTML('afterbegin',I.search);
 $('#querybar').insertAdjacentHTML('afterbegin',I.search);
 function openMenu(v){nav.classList.toggle('open',v);menu.setAttribute('aria-expanded',String(v));menu.setAttribute('aria-label',v?'메뉴 닫기':'메뉴 열기');menu.innerHTML=v?I.close:I.menu;}
@@ -35,7 +35,7 @@ return `<section class="hero"><div class="bound">
 <div class="eyebrow"><span lang="en">The More Zombies</span> <i></i> 더 많은 좀비</div>
 <h1><b>TMZ</b> 생존 가이드</h1>
 <p>패배가 더 이상 허무하지 않도록...</p>
-<div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#play">캠페인 알아보기 ${I.right}</a></div>
+<div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#intro">모드 소개 ${I.right}</a></div>
 </div></section>
 <div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> TMZ는 돼지비행장 카페에서, <a href="#comfort"><strong>편의 모드 모음집</strong></a>은 여기서 받으세요.</span>${cafe}</div></div><div class="bound index">
 <div class="sectionbar"><h2>빠른 가이드</h2><button data-toc>전체 목차 ${I.next}</button></div>
@@ -145,7 +145,7 @@ function guide(k,section){
   navlinks+='<a class="'+(p.id===section?'selected':'')+'" href="#'+k+'/'+p.id+'">'+esc(p.title.replace(/^\d+\. /,''))+'</a>';
   body+='<section id="'+k+'-'+p.id+'"><h2>'+esc(p.title)+'</h2>'+p.body+'</section>';
  }
- const related={install:['mods','play'],profiles:['play','mayors','up'],play:['mayors','profiles','mut'],mods:['comfort','install','help'],comfort:['mods','help'],help:['mods','install']};
+ const related={intro:['install','profiles','play','mut'],install:['mods','play'],profiles:['play','mayors','up'],play:['mayors','profiles','mut'],mods:['comfort','install','help'],comfort:['mods','help'],help:['mods','install']};
  return title(k,'',k==='play'?'생존 게임과 캠페인':sections[k])+
  `<div class="reader release"><aside><div>${groups?'':'<h3>이 페이지에서</h3>'}${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
  <article>${k==='help'?'<div id="lookup"><h2>오류 번호 찾기</h2>'+searchfield('예: 20014, 모드 충돌','errorQuery')+'<div id="diagnosis"></div></div>':''}
@@ -292,6 +292,25 @@ function setupMayors(arg){
  draw();
  return focus?document.getElementById('mayor-'+focus.id):null;
 }
+function introRule(id,example){
+ const m=MUTATIONS.find(item=>item.id===id);
+ if(!m)return '';
+ return `<button class="ruleline" data-mut="${m.icon}">${icon(m)}<span><strong>${esc(m.name)}</strong><br>${esc(example)}</span>${I.next}</button>`;
+}
+GUIDE.intro=[
+ {id:'1',title:'TMZ는 어떤 모드인가요?',body:`<p>호수를 등지고 도시를 지었습니다. 그런데 이번 판에는 좀비가 물 위를 걸어옵니다. 비워 뒀던 호숫가에 벽을 세울까요, 기동 부대를 돌릴까요?</p>
+ <p><strong>TMZ(The More Zombies)</strong>는 <i>They Are Billions</i>의 생존 게임을 바꾸는 팬메이드 모드입니다. 기본 TMZ에서는 맵 크기와 감염자 수, 웨이브 물량을 직접 정합니다. <strong>TMZ 캠페인</strong>에서는 여기에 매 판 달라지는 규칙과 다음 판까지 이어지는 성장이 더해집니다.</p>`},
+ {id:'2',title:'스타2 협동전처럼, 매 판 달라지는 규칙',body:`<p>스타크래프트 2 협동전의 돌연변이처럼, 익숙한 맵에도 특별한 규칙이 붙습니다. TMZ에서는 <strong>싱글 생존 게임</strong>에서 이 규칙을 ‘돌연변이원’으로 직접 고르거나, 랜덤으로 뽑아 맵에 들어간 뒤 확인할 수 있습니다.</p>
+ ${introRule('fish','좀비만 물을 건넙니다. 호수 쪽에도 방어선이 필요합니다.')}
+ ${introRule('night','밤에는 아군 시야가 절반으로 줄어듭니다. 감시타워와 레이더로 사각지대를 밝히세요.')}
+ ${introRule('spy','시장의 공약은 그대로지만, 당선되면 좀비도 강해집니다. 어느 쪽의 불이익을 감당할지 골라야 합니다.')}
+ <p>여러 효과를 함께 고를 수도 있습니다. 물을 건너는 좀비가 밤에 몰려온다면, 호숫가를 밝힐 곳부터 찾아보세요.</p>`},
+ {id:'3',title:'로그라이크 방식으로, 패배해도 남는 성장',body:`<p><strong>이번 판에만 적용되는 것</strong>은 돌연변이원과 랜덤으로 뽑은 강화입니다. 아군뿐 아니라 좀비도 강해집니다. 랜덤으로 시작하면 매번 다른 조합에 맞춰 병력과 방어선을 짜게 됩니다.</p>
+ <p><strong>프로필에 남는 것</strong>은 경험치와 레벨, 직접 투자한 강화입니다. 최소 생존 기간을 채우면 패배해도 경험치를 받습니다. 예를 들어 보통 난이도 80일 게임에서는 20일을 버틴 뒤 도시가 무너져도 다음 판을 준비할 수 있습니다.</p>
+ <p>레벨이 오르면 새 포인트를 어디에 쓸지 정하세요. 지난번에 첫 웨이브를 못 막았다면 시작 병력을 늘리고, 후반에 밀렸다면 주력 병종에 투자해 다시 도전해 보세요.</p>`},
+ {id:'4',title:'첫 판은 이렇게 시작해 보세요',body:`<p>생존 게임에서 <strong>보통</strong> 난이도 프로필을 고르고 돌연변이원을 <strong>랜덤 1P</strong>로 맞춰 보세요. 어떤 규칙이 뽑혔는지는 맵에 들어가면 알 수 있습니다.</p>
+ <p>레벨을 올려 포인트를 얻었다면 아군 강화를 <strong>랜덤+수동</strong>으로 바꿔 보세요. 꼭 필요한 강화만 직접 찍고 남은 포인트로 매 판 새 조합을 뽑을 수 있습니다.</p>`}
+];
 const textOnly=s=>s.replace(/<[^>]*>/g,' ').replaceAll('&amp;','&');
 const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.title,sections[k],textOnly(p.body),'href="#'+k+'/'+p.id+'"'])),
  ...MAYORS.map(m=>[m.name,`시장 도감 · ${m.t}시장`,[m.reward,m.quote,...m.boost.flat()].join(" "),`href="#mayors/${m.id}"`]),
@@ -302,7 +321,7 @@ const searchData=[...Object.entries(GUIDE).flatMap(([k,parts])=>parts.map(p=>[p.
  ...post.sections.map(([id,name,items])=>[name+' · '+post.build.split(' · ')[0],'패치노트',items.join(' '),'href="#notes/'+post.id+':'+id+'"'])])];
 function results(){
  const q=$('#query').value.trim();
- if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['install','mods','comfort','play','mayors','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
+ if(!q){$('#matches').innerHTML='<h3>바로가기</h3><div class="tags">'+menuHTML(['intro','install','mods','comfort','play','mayors','up','mut','help'])+'</div><h3>추천 검색어</h3><div class="tags">'+['주거지 금 수입','연쇄 번개 화살','마트료시카','20014'].map(q=>'<button data-quick="'+q+'">'+q+'</button>').join('')+'</div>';return}
  const hits=searchData.map(row=>[row,clean(row[0])===clean(q)?4:match(row[0],q)?3:match(row[1],q)?2:match(row[2],q)?1:0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
  $('#matches').innerHTML=hits.length?'<h3>'+hits.length+'개 결과</h3>'+hits.map(([[name,group,,attr]])=>{
   const tag=attr.startsWith('href')?'a':'button';
