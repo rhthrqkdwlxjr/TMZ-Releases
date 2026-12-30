@@ -14,7 +14,7 @@ const I={
  control:svg('<path d="M4 8h4m4 0h8M4 16h8m4 0h4"/><circle cx="10" cy="8" r="2"/><circle cx="14" cy="16" r="2"/>'),
  profile:svg('<circle cx="12" cy="7" r="4"/><path d="M4 21v-2q1-5 8-5t8 5v2"/>'),
 };
-const cafe='<a class="cafe" href="https://cafe.naver.com/pigstarport" target="_blank" rel="noopener noreferrer"><strong>돼지비행장</strong><img src="media/mark.svg" width="21" height="21" alt="TMZ"> 비행돼지 팬카페 <span aria-hidden="true">↗</span></a>';
+const tmzDownload='<a class="tmzDownload" href="https://cafe.naver.com/pigstarport/7061" target="_blank" rel="noopener noreferrer">TMZ 다운로드 <span aria-hidden="true">↗</span></a>';
 const sections={home:'홈',intro:'모드 소개',install:'설치 가이드',mods:'모드 관리',comfort:'편의 모드',profiles:'프로필과 난이도',play:'캠페인',mayors:'시장 도감',up:'강화 도감',mut:'돌연변이원',notes:'패치노트',help:'문제 해결'};
 const cards=[['install','설치와 첫 실행','게임 폴더 선택부터 실행 확인까지'],['play','캠페인 가이드','생존 게임 설정과 포인트 투자'],['up','강화 도감',`아군 강화 ${UPGRADES.filter(x=>x.side==='강화').length}종 · 좀비 강화 ${UPGRADES.filter(x=>x.side!=='강화').length}종`],['mut','돌연변이원',`${MUTATIONS.length}가지 효과와 중첩별 수치`]];
 const nums=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:4});
@@ -37,7 +37,7 @@ return `<section class="hero"><div class="bound">
 <p>패배가 더 이상 허무하지 않도록...</p>
 <div class="actions"><a class="primary" href="#install">${I.book}설치 가이드</a><a class="secondary" href="#intro">모드 소개 ${I.right}</a></div>
 </div></section>
-<div class="cafeBar"><div class="bound"><span>${I.help}<b>팬메이드 모드</b> <em></em> TMZ는 돼지비행장 카페에서, <a href="#comfort"><strong>편의 모드 모음집</strong></a>은 여기서 받으세요.</span>${cafe}</div></div><div class="bound index">
+<div class="cafeBar"><div class="bound"><span><img src="media/mark.svg" width="21" height="21" alt=""><b>팬메이드 모드</b> <em></em> 돼지비행장 · 비행돼지 팬카페</span><div class="downloadLinks">${tmzDownload}<a href="#comfort">편의 모드 모음집</a></div></div></div><div class="bound index">
 <div class="sectionbar"><h2>빠른 가이드</h2><button data-toc>전체 목차 ${I.next}</button></div>
 <div class="cards">${cards.map(([link,title,copy],i)=>`<a href="#${link}"><div class="photo scene${i}"></div><div class="cardcopy"><h3>${title}${I.right}</h3><p>${copy}</p></div></a>`).join('')}</div>
 <div class="columns">
@@ -149,7 +149,7 @@ function guide(k,section){
  return title(k,'',k==='play'?'생존 게임과 캠페인':sections[k])+
  `<div class="reader release"><aside><div>${groups?'':'<h3>이 페이지에서</h3>'}${k==='help'?'<a href="#help/lookup">오류 번호 찾기</a>':''}${navlinks}</div></aside>
  <article>${k==='help'?'<div id="lookup"><h2>오류 번호 찾기</h2>'+searchfield('예: 20014, 모드 충돌','errorQuery')+'<div id="diagnosis"></div></div>':''}
- ${k==='install'?'<div class="hint"><b>팬메이드 모드 · 돼지비행장 카페 배포</b><br>'+cafe+'</div>':''}
+ ${k==='install'?tmzDownload:''}
  ${body}<div class="tags">${menuHTML(related[k])}</div></article></div>`;
 }
 function errorList(){

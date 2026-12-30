@@ -19,7 +19,7 @@ h1,h2,h3{line-height:1.3;font-weight:800;letter-spacing:-.045em}
 h2{font-size:25px}
 .bound{width:min(1216px,88%);margin:auto}
 header{position:sticky;top:0;z-index:10;background:#0d0e10;border-bottom:1px solid #ffffff16}
-.bar,.brand,nav,#find,footer .bound,.actions,.sectionbar,.sectionbar a,.cafeBar .bound,.cafeBar .bound>span,.cafe,.path,.filters,.hit,.pophead,summary,.tags,.chips,.effect,.menuitems a{display:flex;align-items:center}
+.bar,.brand,nav,#find,footer .bound,.actions,.sectionbar,.sectionbar a,.cafeBar .bound,.cafeBar .bound>span,.downloadLinks,.path,.filters,.hit,.pophead,summary,.tags,.chips,.effect,.menuitems a{display:flex;align-items:center}
 .bar{height:var(--bar);gap:clamp(20px,3.7vw,54px)}
 .brand{gap:8px;color:#fff;flex:none}
 .brand span{font:italic 35px/1 Impact,var(--latin);letter-spacing:.005em;transform:skew(-3deg)}
@@ -50,12 +50,12 @@ kbd{margin-left:auto;border:1px solid #46474b;border-radius:4px;line-height:19px
 .cafeBar{border-block:1px solid #343335;background:#1b1b1d}
 .cafeBar .bound{min-height:57px;justify-content:space-between;gap:12px;padding-block:10px;font-size:14px;color:#d2d1d0}
 .cafeBar .bound>span{gap:10px}
-.cafeBar svg,.cafeBar b{color:var(--hot)}
+.cafeBar b{color:var(--hot)}
 .cafeBar em{width:1px;height:13px;background:#48484c;margin:0 4px}
-.cafe{display:inline-flex;gap:6px;font-weight:600}
-.cafe strong{color:#f8f6f2}
-.cafe img{margin-left:5px}
-.cafe span{font-size:17px;margin-left:2px}
+.downloadLinks{gap:6px 22px;flex-wrap:wrap;font-weight:600}
+.downloadLinks a{white-space:nowrap}
+.tmzDownload{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--hot);font-weight:750;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
+.tmzDownload:hover{color:#ffbd7e}
 .sectionbar{justify-content:space-between;margin:36px 0 20px}
 .sectionbar h2{display:flex;align-items:center;gap:12px}
 .sectionbar h2:before{content:"";width:4px;height:21px;background:var(--hot)}
@@ -116,7 +116,7 @@ article li::marker{color:var(--hot)}
 article img,.large img{width:100%;display:block;height:auto}
 .hint{border-left:3px solid var(--hot);font-size:15px}
 .hint b,.ref a{color:var(--hot)}
-.hint .cafe{margin-top:8px}
+article .tmzDownload+section{padding-top:0;margin-top:14px;border:0}
 figure{margin:26px 0;text-align:center}
 .shot{display:inline-block;position:relative;max-width:100%;cursor:zoom-in}
 .shot img{width:auto;max-width:100%;border-radius:4px}
@@ -212,9 +212,8 @@ footer .bound{flex-wrap:wrap;font-size:13px;gap:12px}
 .actions{gap:9px;width:100%;margin-top:22px}
 .actions a{font-size:14px;padding:0 9px;gap:7px;flex:1 0 auto;height:46px}
 .actions svg{width:17px}
-.cafeBar .bound>span{display:block}.cafeBar b:after{content:' ';display:block;margin-bottom:4px}
-.cafeBar svg{margin-right:6px}
-.cafeBar b{margin-right:4px}
+.cafeBar .bound>span{gap:5px;flex-wrap:wrap}
+.cafeBar em{margin:0 1px}
 .cafeBar .bound{font-size:13px}
 .cards{gap:12px}
 .cardcopy{padding:13px 11px 16px}
