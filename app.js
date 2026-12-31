@@ -71,6 +71,7 @@ function compareGroup(group){
  }).join('')+'</details>';
 }
 function noteExtra(id,post){
+ if(id==='tesla-colors')return '<p><a class="link" href="#comfort/9">테슬라 색상 설정 화면과 사용법 보기 →</a></p>';
  if(id==='growth')return noteTable(post.difficulty[0],post.difficulty.slice(1));
  if(id==='rules')return '<details class="compare"><summary>'+MUTATIONS.length+'종 효과와 중첩 수치'+I.next+'</summary>'+
  MUTATIONS.map(m=>'<button class="ruleline" data-mut="'+m.icon+'">'+icon(m)+'<span><strong>'+esc(m.name)+'</strong> · '+m.cost+'P'+(m.max>1?' · 최대 '+m.max+'중첩':'')+'<br>'+esc(m.description)+'</span>'+I.next+'</button>').join('')+
